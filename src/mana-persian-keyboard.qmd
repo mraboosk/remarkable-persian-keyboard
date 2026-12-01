@@ -1,0 +1,260 @@
+AFFECT /qt/qml/xofm/modules/virtualkeyboard/qml/KeyboardPanel.qml
+TRAVERSE Item > Item#keyboardContainer > Item#keyboardLayout > KeyboardLanguageSelect#_languagePopup
+
+        REPLACE model WITH {
+            model: Array.from(virtualKeyboard.languages || []).concat(["fa_mana"])
+        }
+        REPLACE display WITH {
+            display: (modelData) => { return modelData === "fa_mana" ? "فارسی" : virtualKeyboard.languageName(modelData); }
+        }
+        REPLACE onSelected WITH {
+            onSelected: (selection) => {
+                if (selection === "fa_mana") {
+                    root.manaFarsi = true;
+                    root.manaFarsiSymbols = false;
+                    visible = false;
+                    return;
+                }
+                root.manaFarsi = false;
+                const keys = virtualKeyboard.keys();
+                for (const key of keys) {
+                    if (key.type === VirtualKeyboardKey.Space) {
+                        _languageText.y = key.rect.y + key.rect.height / 2 - _languageText.height / 2;
+                        break;
+                    }
+                }
+                virtualKeyboard.language = selection;
+                visible = false;
+                languageLabelTimer.running = true;
+            }
+        }
+END TRAVERSE
+TRAVERSE Item
+LOCATE AFTER ALL
+INSERT {
+    property bool manaFarsi: false
+    property bool manaFarsiSymbols: false
+    readonly property var manaFarsiLayouts: {"letters": [[{"k": "ض"}, {"k": "ص"}, {"k": "ث"}, {"k": "ق"}, {"k": "ف"}, {"k": "غ"}, {"k": "ع"}, {"k": "ه", "alt": [{"t": "ۀ", "v": "ۀ"}, {"t": "هٔ", "v": "هٔ"}, {"t": "ة", "v": "ة"}], "hint": "ۀ"}, {"k": "خ"}, {"k": "ح"}, {"k": "ج"}, {"k": "چ"}], [{"k": "ش"}, {"k": "س"}, {"k": "ی", "alt": [{"t": "ئ", "v": "ئ"}, {"t": "ي", "v": "ي"}, {"t": "ى", "v": "ى"}], "hint": "ئ"}, {"k": "ب"}, {"k": "ل"}, {"k": "ا", "alt": [{"t": "آ", "v": "آ"}, {"t": "أ", "v": "أ"}, {"t": "إ", "v": "إ"}, {"t": "ء", "v": "ء"}, {"t": "ٱ", "v": "ٱ"}], "hint": "آ"}, {"k": "ت", "alt": [{"t": "ة", "v": "ة"}]}, {"k": "ن"}, {"k": "م"}, {"k": "ک", "alt": [{"t": "ك", "v": "ك"}]}, {"k": "گ"}], [{"k": "ظ"}, {"k": "ط"}, {"k": "ز"}, {"k": "ر"}, {"k": "ذ"}, {"k": "د"}, {"k": "پ"}, {"k": "و", "alt": [{"t": "ؤ", "v": "ؤ"}], "hint": "ؤ"}, {"k": "ژ"}, {"a": "bs", "w": 1.7}], [{"a": "mode", "w": 1.4}, {"a": "lang", "w": 1.1}, {"a": "marks", "w": 1.1, "alt": [{"t": "ـَ", "v": "َ"}, {"t": "ـِ", "v": "ِ"}, {"t": "ـُ", "v": "ُ"}, {"t": "ـً", "v": "ً"}, {"t": "ـٍ", "v": "ٍ"}, {"t": "ـٌ", "v": "ٌ"}, {"t": "ـّ", "v": "ّ"}, {"t": "ـْ", "v": "ْ"}, {"t": "ـٔ", "v": "ٔ"}, {"t": "ـٰ", "v": "ٰ"}]}, {"a": "zwnj", "w": 1.3}, {"a": "space", "w": 3.9}, {"k": ".", "alt": [{"t": "،", "v": "،"}, {"t": "؛", "v": "؛"}, {"t": "؟", "v": "؟"}, {"t": "!", "v": "!"}, {"t": "«", "v": "«"}, {"t": "»", "v": "»"}, {"t": ":", "v": ":"}], "hint": "،"}, {"a": "enter", "w": 1.5}]], "symbols": [[{"k": "۱"}, {"k": "۲"}, {"k": "۳"}, {"k": "۴"}, {"k": "۵"}, {"k": "۶"}, {"k": "۷"}, {"k": "۸"}, {"k": "۹"}, {"k": "۰"}], [{"k": "،"}, {"k": "؛"}, {"k": "؟"}, {"k": "!"}, {"k": "«"}, {"k": "»"}, {"k": "("}, {"k": ")"}, {"k": "ـ"}], [{"k": "آ"}, {"k": "أ"}, {"k": "ؤ"}, {"k": "ئ"}, {"k": "ۀ"}, {"k": "ء"}, {"k": ":"}, {"k": "-"}, {"k": "/"}, {"a": "bs", "w": 1.7}], [{"a": "mode", "w": 1.4}, {"a": "lang", "w": 1.1}, {"a": "marks", "w": 1.1, "alt": [{"t": "ـَ", "v": "َ"}, {"t": "ـِ", "v": "ِ"}, {"t": "ـُ", "v": "ُ"}, {"t": "ـً", "v": "ً"}, {"t": "ـٍ", "v": "ٍ"}, {"t": "ـٌ", "v": "ٌ"}, {"t": "ـّ", "v": "ّ"}, {"t": "ـْ", "v": "ْ"}, {"t": "ـٔ", "v": "ٔ"}, {"t": "ـٰ", "v": "ٰ"}]}, {"a": "zwnj", "w": 1.3}, {"a": "space", "w": 3.9}, {"k": ".", "alt": [{"t": "،", "v": "،"}, {"t": "؛", "v": "؛"}, {"t": "؟", "v": "؟"}, {"t": "!", "v": "!"}, {"t": "«", "v": "«"}, {"t": "»", "v": "»"}, {"t": ":", "v": ":"}], "hint": "،"}, {"a": "enter", "w": 1.5}]]}
+
+    function manaFarsiKey(spec) {
+        if (spec.k !== undefined) { virtualKeyboard.insertText(spec.k, 0, 0); return; }
+        switch (spec.a) {
+        case "mode": root.manaFarsiSymbols = !root.manaFarsiSymbols; break;
+        case "lang":
+            root.languagePopup.selectedIndex = root.languagePopup.model.indexOf("fa_mana");
+            root.languagePopup.visible = true;
+            break;
+        case "zwnj": virtualKeyboard.insertText(String.fromCharCode(8204), 0, 0); break;
+        case "space": virtualKeyboard.insertText(" ", 0, 0); break;
+        case "enter": virtualKeyboard.insertText(String.fromCharCode(10), 0, 0); break;
+        }
+    }
+
+    function manaFarsiOpenPop(cap) {
+        var p = cap.mapToItem(root, 0, 0);
+        manaFarsiPop.items = cap.modelData.alt;
+        manaFarsiPop.keyX = p.x + cap.width / 2;
+        manaFarsiPop.keyY = p.y;
+        manaFarsiPop.cell = Math.max(cap.height, 56);
+        manaFarsiPop.visible = true;
+    }
+
+    Timer {
+        id: manaFarsiRepeat
+        interval: 400
+        repeat: true
+        onTriggered: { interval = 60; virtualKeyboard.triggerBackspace(); }
+    }
+
+    Rectangle {
+        id: manaFarsiPanel
+        parent: keyboardContainer
+        anchors.fill: parent
+        anchors.topMargin: virtualKeyboard.topPadding
+        visible: root.manaFarsi && keyboardContainer.visible && !root.keyboardConnected && !root.languagePopup.visible
+        onVisibleChanged: { if (!visible) manaFarsiPop.visible = false; }
+        z: 20
+        color: "black"
+
+        MouseArea { anchors.fill: parent }
+
+        Column {
+            id: manaFarsiGrid
+            anchors.fill: parent
+            anchors.margins: 8
+            spacing: 6
+
+            Repeater {
+                model: root.manaFarsiSymbols ? root.manaFarsiLayouts.symbols : root.manaFarsiLayouts.letters
+                delegate: Row {
+                    id: manaFarsiRow
+                    required property var modelData
+                    readonly property real units: modelData.reduce(function(s, k) { return s + (k.w || 1); }, 0)
+                    width: manaFarsiGrid.width
+                    height: (manaFarsiGrid.height - 3 * manaFarsiGrid.spacing) / 4
+                    spacing: 6
+
+                    Repeater {
+                        model: manaFarsiRow.modelData
+                        delegate: Rectangle {
+                            id: manaFarsiCap
+                            required property var modelData
+                            readonly property bool down: manaFarsiHit.pressed
+                            readonly property color ink: down ? "black" : "white"
+                            readonly property bool iconKey: ["bs", "enter", "lang", "zwnj"].indexOf(modelData.a) >= 0
+                            width: (manaFarsiRow.width - (manaFarsiRow.modelData.length - 1) * manaFarsiRow.spacing) * (modelData.w || 1) / manaFarsiRow.units
+                            height: manaFarsiRow.height
+                            radius: 6
+                            color: down ? "white" : "#222222"
+
+                            Text {
+                                anchors.centerIn: parent
+                                visible: !manaFarsiCap.iconKey
+                                text: manaFarsiCap.modelData.k !== undefined ? manaFarsiCap.modelData.k
+                                    : manaFarsiCap.modelData.a === "mode" ? (root.manaFarsiSymbols ? "الفبا" : "۱۲۳")
+                                    : manaFarsiCap.modelData.a === "marks" ? "ـَـِ"
+                                    : manaFarsiCap.modelData.a === "space" ? "فارسی" : ""
+                                color: manaFarsiCap.modelData.a === "space" && !manaFarsiCap.down ? "#9a9a9a" : manaFarsiCap.ink
+                                font.family: "Vazirmatn"
+                                font.pixelSize: (manaFarsiCap.modelData.k !== undefined || manaFarsiCap.modelData.a === "marks")
+                                    ? Math.min(manaFarsiCap.width, manaFarsiCap.height) * 0.55 : manaFarsiCap.height * 0.32
+                            }
+
+                            Text {
+                                visible: manaFarsiCap.modelData.hint !== undefined
+                                text: manaFarsiCap.modelData.hint || ""
+                                anchors.top: parent.top
+                                anchors.left: parent.left
+                                anchors.topMargin: 2
+                                anchors.leftMargin: 6
+                                color: manaFarsiCap.down ? "#555555" : "#8a8a8a"
+                                font.family: "Vazirmatn"
+                                font.pixelSize: manaFarsiCap.height * 0.24
+                            }
+
+                            Canvas {
+                                id: manaFarsiIcon
+                                visible: manaFarsiCap.iconKey
+                                anchors.centerIn: parent
+                                width: Math.min(parent.width, parent.height) * 0.62
+                                height: width
+                                property color ink: manaFarsiCap.ink
+                                onInkChanged: requestPaint()
+                                onPaint: {
+                                    var c = getContext("2d"), w = width, h = height, a = manaFarsiCap.modelData.a;
+                                    c.reset();
+                                    c.strokeStyle = ink; c.lineWidth = Math.max(2, w * 0.08);
+                                    c.lineJoin = "round"; c.lineCap = "round";
+                                    c.beginPath();
+                                    if (a === "bs") {
+                                        c.moveTo(w * 0.32, h * 0.24); c.lineTo(w * 0.94, h * 0.24); c.lineTo(w * 0.94, h * 0.76);
+                                        c.lineTo(w * 0.32, h * 0.76); c.lineTo(w * 0.06, h * 0.5); c.closePath();
+                                        c.moveTo(w * 0.5, h * 0.38); c.lineTo(w * 0.74, h * 0.62);
+                                        c.moveTo(w * 0.74, h * 0.38); c.lineTo(w * 0.5, h * 0.62);
+                                    } else if (a === "enter") {
+                                        c.moveTo(w * 0.86, h * 0.22); c.lineTo(w * 0.86, h * 0.6); c.lineTo(w * 0.14, h * 0.6);
+                                        c.moveTo(w * 0.34, h * 0.4); c.lineTo(w * 0.14, h * 0.6); c.lineTo(w * 0.34, h * 0.8);
+                                    } else if (a === "zwnj") {
+                                        // half-width space bracket, split by the non-joiner bar
+                                        c.moveTo(w * 0.22, h * 0.5); c.lineTo(w * 0.22, h * 0.7); c.lineTo(w * 0.78, h * 0.7); c.lineTo(w * 0.78, h * 0.5);
+                                        c.moveTo(w * 0.5, h * 0.2); c.lineTo(w * 0.5, h * 0.82);
+                                    } else {
+                                        c.arc(w / 2, h / 2, w * 0.42, 0, Math.PI * 2);
+                                        c.moveTo(w * 0.08, h / 2); c.lineTo(w * 0.92, h / 2);
+                                        c.moveTo(w / 2, h * 0.08);
+                                        c.bezierCurveTo(w * 0.22, h * 0.3, w * 0.22, h * 0.7, w / 2, h * 0.92);
+                                        c.bezierCurveTo(w * 0.78, h * 0.7, w * 0.78, h * 0.3, w / 2, h * 0.08);
+                                    }
+                                    c.stroke();
+                                }
+                            }
+
+                            MouseArea {
+                                id: manaFarsiHit
+                                anchors.fill: parent
+                                pressAndHoldInterval: 300
+                                onPressed: {
+                                    if (manaFarsiCap.modelData.a === "bs") {
+                                        virtualKeyboard.triggerBackspace();
+                                        manaFarsiRepeat.interval = 400;
+                                        manaFarsiRepeat.start();
+                                    }
+                                }
+                                onReleased: manaFarsiRepeat.stop()
+                                onCanceled: manaFarsiRepeat.stop()
+                                onPressAndHold: (mouse) => {
+                                    if (manaFarsiCap.modelData.alt && manaFarsiCap.modelData.a !== "marks") root.manaFarsiOpenPop(manaFarsiCap);
+                                    else mouse.accepted = false;
+                                }
+                                onClicked: {
+                                    if (manaFarsiCap.modelData.a === "bs") return;
+                                    if (manaFarsiCap.modelData.a === "marks") { root.manaFarsiOpenPop(manaFarsiCap); return; }
+                                    root.manaFarsiKey(manaFarsiCap.modelData);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        MouseArea {
+            parent: root
+            anchors.fill: parent
+            visible: manaFarsiPop.visible
+            z: 30
+            onClicked: manaFarsiPop.visible = false
+        }
+
+        Rectangle {
+            id: manaFarsiPop
+            parent: root
+            property var items: []
+            property real keyX: 0
+            property real keyY: 0
+            property real cell: 60
+            visible: false
+            z: 31
+            color: "white"
+            border.color: "black"
+            border.width: 2
+            radius: 8
+            width: items.length * cell + 12
+            height: cell + 12
+            x: Math.max(4, Math.min(parent.width - width - 4, keyX - width / 2))
+            y: Math.max(0, keyY - height - 4)
+
+            Row {
+                anchors.centerIn: parent
+                Repeater {
+                    model: manaFarsiPop.items
+                    delegate: Rectangle {
+                        id: manaFarsiAlt
+                        required property var modelData
+                        width: manaFarsiPop.cell
+                        height: manaFarsiPop.cell
+                        radius: 6
+                        color: manaFarsiAltHit.pressed ? "black" : "white"
+                        Text {
+                            anchors.centerIn: parent
+                            text: manaFarsiAlt.modelData.t
+                            color: manaFarsiAltHit.pressed ? "white" : "black"
+                            font.family: "Vazirmatn"
+                            font.pixelSize: manaFarsiPop.cell * 0.5
+                        }
+                        MouseArea {
+                            id: manaFarsiAltHit
+                            anchors.fill: parent
+                            onClicked: {
+                                virtualKeyboard.insertText(manaFarsiAlt.modelData.v, 0, 0);
+                                manaFarsiPop.visible = false;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+END TRAVERSE
+END AFFECT
